@@ -1,18 +1,66 @@
 """生成孩子读本网页：网页/index.html（目录）和每册一页 网页/<册>.html。
 
-用法（在仓库根目录）：python3 孩子读本/tools/build.py
+用法（在仓库根目录）：
+  python3 孩子读本/tools/build.py                 生成全部网页
+  python3 孩子读本/tools/build.py --review 动物_1:1-20
+      列出这些篇里还没核对过的 HSK 3 多音字读音，核对后写进 拼音核对.txt
+
 网页文件夹可以直接用浏览器打开，也可以整个发布。
+
+除了每篇的生词，HSK 3 级的 300 个字也标拼音（灰色，不加底色），和生词共用一个拼音开关。
+这些拼音由 pypinyin 按整段上下文自动生成；多音字读错的，在 拼音核对.txt 里写上正确读音。
 """
 import html
 import os
+import re
+import sys
+from collections import Counter, defaultdict
 
-from common import (KIDS, TARGET_LEVEL, VOL_ORDER, article_path, han_len, hsk_words, jieba_mod,
-                    load_volume, parse_articles, readable, tokens)
+from pypinyin import Style, load_phrases_dict, pinyin
+
+from common import (KIDS, TARGET_LEVEL, VOL_ORDER, article_path, han_len, hsk_chars, hsk_words,
+                    jieba_mod, load_volume, parse_articles, readable, tokens)
 
 WEB = os.path.join(KIDS, '网页')
+PY_FILE = os.path.join(KIDS, '拼音核对.txt')
 E = html.escape
 jieba = jieba_mod()
-known = {w for w, l in hsk_words().items() if l <= TARGET_LEVEL}
+_words = hsk_words()
+known = {w for w, l in _words.items() if l <= TARGET_LEVEL}
+C3 = {c for c, l in hsk_chars(_words).items() if l == TARGET_LEVEL}
+# 单字默认读音，以及在科普短文里两个读音都常见、每次都要核对的多音字
+DEFAULT = {c: pinyin(c, style=Style.TONE)[0][0] for c in C3}
+POLY = {c for c in C3 if len(pinyin(c, style=Style.TONE, heteronym=True)[0]) > 1}
+REAL = set('种调强转散落血朝尽似待切创传奇华将曾亲')
+
+
+def load_checked():
+    """拼音核对.txt：每行「词 拼音」，是核对过的多音字词，读音会覆盖 pypinyin 的结果。"""
+    checked = {}
+    if os.path.exists(PY_FILE):
+        for line in open(PY_FILE, encoding='utf-8'):
+            line = line.split('#')[0].strip()
+            if not line:
+                continue
+            w, *syl = line.split()
+            if len(syl) != len(w):
+                sys.exit(f'拼音核对.txt：「{line}」的音节数和字数不一样')
+            checked[w] = syl
+    phrases = {w: [[x] for x in syl] for w, syl in checked.items() if len(w) > 1}
+    if phrases:
+        load_phrases_dict(phrases)
+    return checked
+
+
+CHECKED = load_checked()
+
+
+def char_pinyin(text):
+    """逐字拼音（带声调，轻声不标），按整段上下文判断多音字；返回的列表和 text 一样长。"""
+    r = [x[0] for x in pinyin(text, style=Style.TONE, errors=lambda s: list(s))]
+    if len(r) != len(text):
+        raise ValueError(f'拼音和文字对不齐：{text}')
+    return r
 
 HEAD = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -28,7 +76,7 @@ HEAD = """<!DOCTYPE html>
 </head>
 """
 SEARCH = ('一本给孩子读的中文科普读本：把 1980 年代版《十万个为什么》的短文改写成 HSK 3 水平，'
-          '每篇两三百字、只有几个生词。生词上方标拼音，可以只标第一次、每次都标或隐藏，还能放大字号。'
+          '每篇两三百字、只有几个生词。生词和 HSK 3 级的字上方标拼音，可以只标第一次、每次都标或隐藏，还能放大字号。'
           '每篇有生词表、想一想问题和给家长的参考答案。像一套夜空封面的分级读物、儿童绘本。')
 HERO_SVG = """
 <svg viewBox="0 0 640 420" role="img" aria-label="夜空、月亮、星星和草地上的萤火虫">
@@ -68,7 +116,7 @@ HERO_SVG = """
 </svg>"""
 TOOLS = """<div class="tools band" style="padding-block:10px">
  <div class="wrap">
-  <span class="lbl">生词拼音</span>
+  <span class="lbl">拼音</span>
   <div class="seg" id="py">
    <button type="button" data-v="py-first" aria-pressed="true">第一次标</button>
    <button type="button" data-v="py-all" aria-pressed="false">每次都标</button>
@@ -80,19 +128,20 @@ TOOLS = """<div class="tools band" style="padding-block:10px">
    <button type="button" data-v="22px" aria-pressed="true">中</button>
    <button type="button" data-v="26px" aria-pressed="false">大</button>
   </div>
+  <span class="legend"><i>黄底</i>是这篇的生词，灰色拼音是 HSK 3 级的字</span>
  </div>
 </div>"""
 HOW = """<ol class="how">
  <li><b>先认生词</b>读之前，和孩子一起看右边的生词表，读拼音、说意思。</li>
  <li><b>大人先读一遍</b>第一遍由大人读给孩子听，孩子用手指着字跟着看。</li>
- <li><b>孩子自己读</b>第二遍让孩子自己读。熟悉了，就把拼音换成“不标”。</li>
+ <li><b>孩子自己读</b>第二遍让孩子自己读。灰色拼音标的是 HSK 3 级的字，帮孩子认字。熟悉了，就把拼音换成“不标”。</li>
  <li><b>想一想</b>读完回答“想一想”，可以对照给家长的参考答案。有的篇还有小实验。</li>
 </ol>"""
 FOOT = """<footer class="band">
  <div class="wrap">
   <p><b>怎么检查的：</b>每篇的标题、正文、问题和生词解释，都按 HSK 3.0（2021 年《国际中文教育中文水平等级标准》）1–3 级的 2,245 个词逐词核对。只有 HSK 1–3 级的词和每篇列出的生词，或者由它们组成的词，才算“能读懂”。分词用的是 jieba。原文的覆盖率是用同样方法算出来的。</p>
   <p><b>改写原则：</b>保留每篇的问题和核心答案，以及生活里的例子；删掉学科术语、长串名词和数字；句子尽量不超过 20 个字；书面语换成口语，比如“由于”换成“因为”，“象”换成“像”；过时或不准确的科学内容已经更正，有改动的篇目都附了说明。</p>
-  <p>拼音按《现代汉语词典》标注，轻声不标声调，比如“星星 xīng xing”“耳朵 ěr duo”。原文来自 1980 年代版《十万个为什么》电子化项目。</p>
+  <p>拼音按《现代汉语词典》标注，轻声不标声调，比如“星星 xīng xing”“耳朵 ěr duo”。生词的拼音是逐个手写的；HSK 3 级 300 个字的拼音由 pypinyin 按上下文生成，多音字逐个核对过。原文来自 1980 年代版《十万个为什么》电子化项目。</p>
  </div>
 </footer>
 <script src="app.js"></script>
@@ -110,19 +159,40 @@ def ruby(word, py, first):
     return f'<ruby class="t{" first" if first else ""}">{inner}</ruby>'
 
 
-def mark(text, targets, seen):
+def target_spans(text, targets):
+    """生词在 text 里的位置：{开始: (结束, 词)}。"""
     if not targets:
-        return E(text)
-    import re
+        return {}
     pat = re.compile('|'.join(map(re.escape, sorted(targets, key=len, reverse=True))))
-    out, pos = [], 0
-    for m in pat.finditer(text):
-        out.append(E(text[pos:m.start()]))
-        w = m.group(0)
-        out.append(ruby(w, targets[w], w not in seen))
-        seen.add(w)
-        pos = m.end()
-    out.append(E(text[pos:]))
+    return {m.start(): (m.end(), m.group(0)) for m in pat.finditer(text)}
+
+
+def mark(text, targets, seen):
+    """生词加高亮拼音（class t），其他 HSK 3 的字加灰色拼音（class c3）。
+    seen 记录这一篇里已经出现过的生词和字，用来区分“第一次”。"""
+    spans = target_spans(text, targets)
+    pys = char_pinyin(text)
+    out, plain, i = [], [], 0
+    while i < len(text):
+        if i in spans:
+            end, w = spans[i]
+            out.append(E(''.join(plain)))
+            plain = []
+            out.append(ruby(w, targets[w], w not in seen))
+            seen.add(w)
+            i = end
+            continue
+        c = text[i]
+        if c in C3:
+            out.append(E(''.join(plain)))
+            plain = []
+            first = ' first' if ('字', c) not in seen else ''
+            seen.add(('字', c))
+            out.append(f'<ruby class="c3{first}">{E(c)}<rt>{E(pys[i])}</rt></ruby>')
+        else:
+            plain.append(c)
+        i += 1
+    out.append(E(''.join(plain)))
     return ''.join(out)
 
 
@@ -138,8 +208,10 @@ def article_html(stem, vname, a, orig):
     seen = set()
     title = mark(a['title'], tg, seen)
     body = ''.join(f'<p>{mark(p, tg, seen)}</p>' for p in a['paras'])
+    question = mark(a['question'], tg, seen)
     words = ''.join(
-        f'<li><b>{E(t["word"])}</b><span class="py">{E(t["py"])}</span><span class="ex">{E(t["explain"])}</span></li>'
+        f'<li><b>{E(t["word"])}</b><span class="py">{E(t["py"])}</span>'
+        f'<span class="ex">{mark(t["explain"], {}, seen)}</span></li>'
         for t in a['targets']) or '<li><span class="ex">这篇没有生词，全部是 HSK 1–3 的词。</span></li>'
     chars = han_len(''.join([a['title']] + a['paras']))
     oc, ocov, ounk = original_stats(orig)
@@ -150,7 +222,7 @@ def article_html(stem, vname, a, orig):
  <h2>{title}</h2>
  <div class="cols">
   <div class="text">{body}
-   <div class="think"><b>想一想</b><p>{E(a["question"])}</p>
+   <div class="think"><b>想一想</b><p>{question}</p>
     <details><summary>参考答案（给家长）</summary><p>{E(a["answer"])}</p></details></div>
   </div>
   <aside class="words"><h3>这篇的生词 · {len(a["targets"])} 个</h3><ul>{words}</ul></aside>
@@ -236,4 +308,67 @@ def main():
     print(f'已生成网页：{done}/{total} 篇，{sum(1 for s in summary if s[2])} 册有内容 → {WEB}')
 
 
-main()
+def parse_specs(args):
+    """「动物_1」或「动物_1:1-20」→ [(册, 起, 止)]。"""
+    out = []
+    for a in args or VOL_ORDER:
+        stem, _, rng = a.partition(':')
+        lo, _, hi = rng.partition('-')
+        out.append((stem, int(lo) if lo else 0, int(hi or lo) if rng else 10 ** 9))
+    return out
+
+
+def review(args):
+    """列出还没核对过的 HSK 3 多音字读音。
+
+    要核对的：REAL 里的字（两个读音都常见），以及 pypinyin 没用单字默认读音的字。
+    按 jieba 分出的词归类；单字词带上前后一个词。拼音核对.txt 里有这个词
+    （单字词：有「字+后一个词」或「前一个词+字」）就算核对过了。
+    每一组打印一行可以直接改了贴进 拼音核对.txt 的「词 拼音」和一个例句。"""
+    groups = defaultdict(lambda: {'n': 0, 'ex': '', 'lines': []})
+    for stem, lo, hi in parse_specs(args):
+        for a in parse_articles(article_path(stem)):
+            if not lo <= a['n'] <= hi:
+                continue
+            tg = {t['word'] for t in a['targets']}
+            for text in [a['title'], *a['paras'], a['question'], *(t['explain'] for t in a['targets'])]:
+                pys = char_pinyin(text)
+                skip = set()
+                for st, (en, _) in target_spans(text, tg).items():
+                    skip.update(range(st, en))
+                toks = jieba.lcut(text, HMM=False)
+                pos = 0
+                for k, w in enumerate(toks):
+                    for j, c in enumerate(w):
+                        i = pos + j
+                        if c not in POLY or i in skip:
+                            continue
+                        rd = pys[i]
+                        if c not in REAL and rd == DEFAULT[c]:
+                            continue
+                        if len(w) > 1:
+                            key, cands = w, [(w, pos)]
+                        else:
+                            prev = toks[k - 1] if k else ''
+                            nxt = toks[k + 1] if k + 1 < len(toks) else ''
+                            key = f'{prev}|{c}|{nxt}'
+                            cands = [(c + nxt, i), (prev + c, i - len(prev))]
+                        if any(x in CHECKED for x, _ in cands):
+                            continue
+                        g = groups[(c, rd, key)]
+                        g['n'] += 1
+                        if not g['ex']:
+                            g['ex'] = f'{stem}@{a["n"]} …{text[max(0, i - 10):i + 10]}…'
+                            g['lines'] = [f'{x} {" ".join(pys[st:st + len(x)])}'
+                                          for x, st in cands if len(x) > 1 and all('\u4e00' <= ch <= '\u9fff' for ch in x)]
+                    pos += len(w)
+    for (c, rd, key), g in sorted(groups.items()):
+        print(f'{c} {rd:7} {key:12} ×{g["n"]:<3} {" / ".join(g["lines"]):24} {g["ex"]}')
+    print(f'共 {len(groups)} 组待核对' if groups else '没有待核对的多音字')
+
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['--review']:
+        review(sys.argv[2:])
+    else:
+        main()

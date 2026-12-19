@@ -41,7 +41,14 @@ article h2{font:400 clamp(28px,3.8vw,40px)/1.5 var(--kai);margin:0 0 12px}
 .text p{margin:0 0 .7em}
 ruby.t{background:var(--hi);border-radius:4px;padding:0 2px;ruby-position:over;white-space:nowrap}
 rt{font:13px/1.2 system-ui,sans-serif;color:var(--acc);letter-spacing:0;padding:0 1px}
-.py-first ruby.t:not(.first) rt,.py-none rt{display:none}
+ruby.c3{ruby-position:over}
+ruby.c3 rt{color:var(--soft)}
+.py-first ruby:not(.first) rt,.py-none rt{display:none}
+.words .ex{line-height:2.2}
+.words .ex rt{font-size:11px}
+.think p{line-height:2.2}
+.legend{font-size:14px;color:var(--soft)}
+.legend i{font-style:normal;background:var(--hi);border-radius:4px;padding:0 3px;color:var(--ink)}
 .think{background:var(--card);border-radius:14px;padding:12px 18px;margin-top:10px;line-height:1.9}
 .think>b{font:400 22px/1.4 var(--kai);color:var(--acc)}
 .think p{margin:4px 0}
