@@ -120,7 +120,8 @@ for stem, (lo, hi) in sel.items():
         if side_unk:
             probs.append(f'问题/解释有生词：{dict(side_unk.most_common())}')
         if slen and max(slen) > MAX_SENTENCE:
-            probs.append(f'有句子 {max(slen)} 字，超过 {MAX_SENTENCE}')
+            longest = max(SENT.split(body), key=han_len).strip()
+            probs.append(f'有句子 {max(slen)} 字，超过 {MAX_SENTENCE}：{longest}')
         warns = [w for w in (pinyin_warn(t['word'], t['py']) for t in a['targets']) if w]
         cov = 1 - sum(unk.values()) / max(1, len(toks))
         if probs:
