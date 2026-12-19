@@ -318,6 +318,19 @@ def parse_specs(args):
     return out
 
 
+def is_checked(text, i, w, pos):
+    """第 i 个字算核对过：拼音核对.txt 里有它所在的词，或者有一个覆盖它的、和前后文连着的词。"""
+    if w in CHECKED:
+        return True
+    for k in CHECKED:
+        if len(k) < 2 or text[i] not in k:
+            continue
+        for st in range(max(0, i - len(k) + 1), i + 1):
+            if text[st:st + len(k)] == k:
+                return True
+    return False
+
+
 def review(args):
     """列出还没核对过的 HSK 3 多音字读音。
 
@@ -353,7 +366,7 @@ def review(args):
                             nxt = toks[k + 1] if k + 1 < len(toks) else ''
                             key = f'{prev}|{c}|{nxt}'
                             cands = [(c + nxt, i), (prev + c, i - len(prev))]
-                        if any(x in CHECKED for x, _ in cands):
+                        if is_checked(text, i, w, pos):
                             continue
                         g = groups[(c, rd, key)]
                         g['n'] += 1

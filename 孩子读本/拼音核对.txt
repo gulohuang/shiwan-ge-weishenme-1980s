@@ -6,6 +6,7 @@
 # 它会列出还没核对过的多音字和例句。逐个核对后，把「词 拼音」写进下面：
 # 读音对的照抄，读错的改正。这里的读音会覆盖 pypinyin 的结果。
 # 每行一个词，音节用空格隔开，个数要和字数一样；轻声不标调；「一」「不」标原调。
+# 不要用「的血」这样带虚词的短组合：它会在「的血管」里也生效，把「血管」读错。
 
 传回来 chuán huí lái
 朝下 cháo xià
@@ -13,3 +14,21 @@
 两种 liǎng zhǒng
 种颜色 zhǒng yán sè
 转过 zhuǎn guò
+万种 wàn zhǒng
+流血 liú xuè
+吸人的血 xī rén de xuè
+动物的血 dòng wù de xuè
+这种 zhè zhǒng
+那种 nà zhǒng
+各种 gè zhǒng
+多种 duō zhǒng
+几种 jǐ zhǒng
+哪种 nǎ zhǒng
+种类 zhǒng lèi
+种子 zhǒng zi
+种树 zhòng shù
+种地 zhòng dì
+种菜 zhòng cài
+种花 zhòng huā
+种植 zhòng zhí
+转来转去 zhuàn lái zhuàn qù
