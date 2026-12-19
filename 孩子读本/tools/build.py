@@ -31,7 +31,7 @@ C3 = {c for c, l in hsk_chars(_words).items() if l == TARGET_LEVEL}
 # 单字默认读音，以及在科普短文里两个读音都常见、每次都要核对的多音字
 DEFAULT = {c: pinyin(c, style=Style.TONE)[0][0] for c in C3}
 POLY = {c for c in C3 if len(pinyin(c, style=Style.TONE, heteronym=True)[0]) > 1}
-REAL = set('种调强转散落血朝尽似待切创传奇华将曾亲')
+REAL = set('种调强转散落朝尽似待切创传奇华将曾亲')  # 血：统一读 xuè，读成 xiě 时才列出
 
 
 def load_checked():
