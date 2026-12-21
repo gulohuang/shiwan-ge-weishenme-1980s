@@ -773,3 +773,6 @@
 这片雨 zhè piàn yǔ
 高空 gāo kōng
 所以还要 suǒ yǐ hái yào
+数往上走 shù wǎng shàng zǒu
+数往下走 shù wǎng xià zǒu
+所以数是 suǒ yǐ shù shì
