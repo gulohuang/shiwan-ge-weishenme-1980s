@@ -886,3 +886,6 @@
 走开得 zǒu kāi de
 换得 huàn de
 碎得 suì de
+朝南 cháo nán
+朝北 cháo běi
+脏了 zāng le
