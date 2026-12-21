@@ -72,12 +72,32 @@
   h.querySelectorAll('rt').forEach(x => x.remove());
   const no = art.querySelector('.no').textContent.replace(/\s/g, '');
   const vol = (art.querySelector('.subj') || {}).textContent || '';
-  const links = [...document.querySelectorAll('link[rel=stylesheet]')].filter(l => /^https:/.test(l.href) && !l.href.startsWith(location.origin)).map(l => `<link rel="stylesheet" href="${esc(l.href)}">`).join('');
+  // 只带正文用的楷体字体；不再用会卡住页面的 <link>，改由脚本去下载，下载太慢就用电脑自带的楷体。
+  const fonts = [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).filter(h => /^https:/.test(h) && !h.startsWith(location.origin) && !/fonts\.googleapis/.test(h));
   const fs = getComputedStyle(root).getPropertyValue('--fs').trim() || '22px';
-  const html = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(vol + ' ' + no + ' ' + h.textContent.trim())}</title>${links}<style>${css}
-.hint{font:15px/1.6 system-ui,sans-serif;color:#555;margin:0 0 12px}@media print{.hint{display:none}}body{padding:12px}@media print{body{padding:0}}</style></head>
-<body class="${pyForPrint()}" style="--fs:${esc(fs)}"><p class="hint">如果没有自动弹出打印窗口，请按 Ctrl+P（苹果电脑按 ⌘P）。</p>${c.outerHTML}
-<script>const fitPage=${fitPage.toString()};document.fonts.ready.then(()=>{fitPage(document.querySelector('article'),${PAGE_H});setTimeout(()=>print(),150)});<\/script></body></html>`;
+  const html = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(vol + ' ' + no + ' ' + h.textContent.trim())}</title><style>${css}
+.hint{font:15px/1.6 system-ui,sans-serif;color:#555;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.hint button{font:inherit;font-size:16px;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#13264a;color:#fff;cursor:pointer}
+body.nofont{--kai:"Kaiti SC","STKaiti",KaiTi,"楷体",serif}@media print{.hint{display:none}}body{padding:12px}@media print{body{padding:0}}</style></head>
+<body class="${pyForPrint()}" style="--fs:${esc(fs)}"><p class="hint"><button type="button" id="go" disabled>正在准备…</button><span id="msg">正在下载字体，准备好后会自动弹出打印窗口。</span></p>${c.outerHTML}
+<script>{
+const fitPage=${fitPage.toString()};
+const art=document.querySelector('article'),go=document.getElementById('go'),msg=document.getElementById('msg');
+const fonts=${JSON.stringify(fonts).replace(/</g, '\\u003c')};
+const links=fonts.map(h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.append(l);return l});
+const loaded=Promise.all(links.map(l=>new Promise(r=>{l.onload=r;l.onerror=r})));
+const fontsDone=loaded.then(async()=>{fitPage(art,${PAGE_H});await document.fonts.load('1em "LXGW WenKai Screen"',art.textContent).catch(()=>{});await document.fonts.ready;return true});
+const slow=new Promise(r=>setTimeout(()=>r(false),8000));
+let done=false;
+const doPrint=()=>{fitPage(art,${PAGE_H});requestAnimationFrame(()=>requestAnimationFrame(()=>print()))};
+go.addEventListener('click',doPrint);
+Promise.race([fontsDone,slow]).then(ok=>{
+ if(done)return;done=true;
+ if(!ok){links.forEach(l=>l.remove());document.body.classList.add('nofont');}
+ go.disabled=false;go.textContent='打印';
+ msg.textContent='如果打印窗口没有弹出，或者一直显示“正在加载预览”，请关掉它，再点“打印”，或者按 Ctrl+P（苹果电脑按 ⌘P）。';
+ doPrint();
+});
+}<\/script></body></html>`;
   return { filename: `${vol}${no}.html`, data: html };
  }
  const say = (b, text) => { const t = b.dataset.label || (b.dataset.label = b.textContent); b.textContent = text; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = t; }, 5000); };
