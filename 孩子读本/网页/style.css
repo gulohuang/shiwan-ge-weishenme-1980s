@@ -123,3 +123,10 @@ header.vol .wrap{grid-template-columns:minmax(0,1fr)}
  body.print-one main .wrap{max-width:none}
  body.print-one article.print-me{break-before:auto;break-inside:avoid}
 }
+/* 生成 PDF 用的副本（.snap）：注音改成上下两行，拼音在上，字在下 */
+.snap .rb{display:inline-block;text-align:center;vertical-align:baseline;text-indent:0}
+.snap .rb>.b{display:block;line-height:1.3}
+.snap .rb>.r{display:block;font:calc(12px*var(--z))/1.25 system-ui,sans-serif;color:#444;white-space:nowrap;padding:0 1px}
+.snap .words .ex .rb>.r{font-size:calc(10px*var(--z))}
+.snap .t .b{background:#fff1a8}
+.snap .t .r{color:#b3300f}

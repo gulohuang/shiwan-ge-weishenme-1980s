@@ -100,16 +100,134 @@ Promise.race([fontsDone,slow]).then(ok=>{
 }<\/script></body></html>`;
   return { filename: `${vol}${no}.html`, data: html };
  }
- const say = (b, text) => { const t = b.dataset.label || (b.dataset.label = b.textContent); b.textContent = text; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = t; }, 5000); };
- async function saveFile(art, b) {
-  const dl = await window.claude.use('downloads').catch(() => null);
-  if (!dl) { say(b, '这里不能打印'); return; }
+ const say = (b, text, keep) => { const t = b.dataset.label || (b.dataset.label = b.textContent); b.textContent = text; clearTimeout(b._t); if (!keep) b._t = setTimeout(() => { b.textContent = t; }, 6000); };
+
+ // 生成一页 A4 的 PDF：把这一篇按打印版式排好，用 html2canvas 画成图，再写进 PDF。
+ // 下载以后用 Chrome 自带的 PDF 查看器打印，不经过网页的打印预览。
+ const H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+ let h2cLoading = null;
+ const loadH2C = () => h2cLoading || (h2cLoading = new Promise((ok, bad) => {
+  if (window.html2canvas) return ok(window.html2canvas);
+  const s = document.createElement('script');
+  s.src = H2C;
+  s.onload = () => window.html2canvas ? ok(window.html2canvas) : bad(new Error('html2canvas'));
+  s.onerror = () => { h2cLoading = null; bad(new Error('html2canvas')); };
+  document.head.append(s);
+ }));
+ async function snapshot(art) {
+  const h2c = await loadH2C();
+  const was = ['py-first', 'py-all', 'py-none'].find(c => root.classList.contains(c));
+  const py = pyForPrint();
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:-12000px;top:0;background:#fff;color-scheme:light';
+  const c = art.cloneNode(true);
+  c.removeAttribute('id');
+  c.querySelectorAll('.src,details,.prt').forEach(x => x.remove());
+  c.classList.remove('print-me');
+  c.classList.add('pl');
+  c.style.removeProperty('--pz');
+  box.append(c);
+  if (was !== py) root.classList.replace(was, py);
+  document.body.append(box);
   try {
-   await dl.save(printFile(art, await pageCss()));
-   say(b, '已下载，打开文件就能打印');
-  } catch (err) {
-   say(b, err && err.code === 'declined' ? '没有下载' : err && err.code === 'rate_limited' ? '请稍等再试' : '这里不能打印');
+   unruby(c);
+   c.classList.add('snap');
+   await document.fonts.ready;
+   fitPage(c, PAGE_H);
+   await document.fonts.ready;
+   return await h2c(c, { scale: 3, backgroundColor: '#ffffff', logging: false });
+  } finally {
+   box.remove();
+   if (was !== py) root.classList.replace(py, was);
   }
+ }
+ // html2canvas 画 <ruby> 时，字会偏到左边；生成 PDF 前把注音改成普通的上下两行（拼音在上，字在下）。
+ function unruby(el) {
+  el.querySelectorAll('ruby').forEach(r => {
+   const out = document.createElement('span');
+   out.className = r.className;
+   let base = '';
+   const flush = rt => {
+    if (!base && !rt) return;
+    const show = rt && getComputedStyle(rt).display !== 'none';
+    const b = document.createElement('span');
+    b.className = 'b';
+    b.textContent = base;
+    if (show) {
+     const box = document.createElement('span');
+     box.className = 'rb';
+     const p = document.createElement('span');
+     p.className = 'r';
+     p.textContent = rt.textContent;
+     box.append(p, b);
+     out.append(box);
+    } else out.append(b);
+    base = '';
+   };
+   r.childNodes.forEach(n => {
+    if (n.nodeName === 'RT') flush(n);
+    else if (n.nodeName !== 'RP') base += n.textContent;
+   });
+   flush(null);
+   r.replaceWith(out);
+  });
+ }
+ function pdfTitle(s) {  // PDF 里的中文标题：UTF-16BE 十六进制
+  let h = 'FEFF';
+  for (const ch of s) { const u = ch.codePointAt(0); const units = u > 0xffff ? [0xd800 + ((u - 0x10000) >> 10), 0xdc00 + ((u - 0x10000) & 0x3ff)] : [u]; units.forEach(x => { h += x.toString(16).padStart(4, '0').toUpperCase(); }); }
+  return '<' + h + '>';
+ }
+ function makePdf(jpg, w, h, title) {
+  const A4W = 595.28, A4H = 841.89, M = 12 / 25.4 * 72;   // A4，页边 12 毫米
+  const iw = A4W - 2 * M, ih = Math.min(h / w * iw, A4H - 2 * M);
+  const draw = `q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${M.toFixed(2)} ${(A4H - M - ih).toFixed(2)} cm /Im0 Do Q`;
+  const enc = new TextEncoder();
+  const parts = [], offs = [];
+  let len = 0;
+  const put = p => { const b = typeof p === 'string' ? enc.encode(p) : p; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+  put('%PDF-1.4\n');
+  put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, () => put('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2, () => put('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
+  obj(3, () => put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${A4W} ${A4H}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`));
+  obj(4, () => { put(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`); put(jpg); put('\nendstream'); });
+  obj(5, () => put(`<</Length ${draw.length}>>\nstream\n${draw}\nendstream`));
+  obj(6, () => put(`<</Title ${pdfTitle(title)}/Creator(shiwan-ge-weishenme kids reader)>>`));
+  const x = len;
+  put(`xref\n0 7\n0000000000 65535 f \n${offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}`);
+  put(`trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+ }
+ async function articlePdf(art) {
+  const canvas = await snapshot(art);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+  const jpg = new Uint8Array(await blob.arrayBuffer());
+  const no = art.querySelector('.no').textContent.replace(/\s/g, '');
+  const vol = (art.querySelector('.subj') || {}).textContent || '';
+  const h = art.querySelector('h2').cloneNode(true);
+  h.querySelectorAll('rt').forEach(x => x.remove());
+  const title = `${vol} ${no} ${h.textContent.trim()}`;
+  return { filename: `${vol}${no}.pdf`, data: makePdf(jpg, canvas.width, canvas.height, title) };
+ }
+
+ async function saveFile(art, b) {
+  if (b.dataset.busy) return;
+  b.dataset.busy = '1';
+  try {
+   const dl = await window.claude.use('downloads').catch(() => null);
+   if (!dl) { say(b, '这里不能打印'); return; }
+   say(b, '正在生成 PDF…', true);
+   let file, pdf = true;
+   try { file = await articlePdf(art); }
+   catch (e) { pdf = false; file = printFile(art, await pageCss()); }   // 生成 PDF 失败时，退回下载网页文件
+   try {
+    await dl.save(file);
+    say(b, pdf ? '已下载 PDF，打开后打印' : '已下载，打开文件就能打印');
+   } catch (err) {
+    say(b, err && err.code === 'declined' ? '没有下载' : err && err.code === 'rate_limited' ? '请稍等再试' : '这里不能打印');
+   }
+  } finally { delete b.dataset.busy; }
  }
  if (window.claude && window.claude.use) window.claude.use('downloads').catch(() => null);
  document.addEventListener('click', e => {
