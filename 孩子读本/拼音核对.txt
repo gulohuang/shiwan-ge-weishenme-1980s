@@ -539,3 +539,9 @@
 才长好 cái zhǎng hǎo
 长的米 zhǎng de mǐ
 不容易倒 bù róng yì dǎo
+种小麦 zhòng xiǎo mài
+冬天种 dōng tiān zhòng
+春天种 chūn tiān zhòng
+秋天种 qiū tiān zhòng
+多长几天 duō zhǎng jǐ tiān
+在水上长 zài shuǐ shàng zhǎng
