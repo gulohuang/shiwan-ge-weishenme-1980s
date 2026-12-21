@@ -718,3 +718,6 @@
 倒向一边 dǎo xiàng yī biān
 跟着转 gēn zhe zhuàn
 转的方向 zhuàn de fāng xiàng
+变更 biàn gēng
+多转一点 duō zhuàn yī diǎn
+小时长 xiǎo shí cháng
