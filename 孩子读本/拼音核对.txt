@@ -72,3 +72,415 @@
 种在 zhòng zài
 种很多 zhòng hěn duō
 种出 zhòng chū
+# HSK 2 级多音字
+很长 hěn cháng
+特别长 tè bié cháng
+又长又 yòu cháng yòu
+又小又长 yòu xiǎo yòu cháng
+又大又长 yòu dà yòu cháng
+多长刺 duō cháng cì
+个长的 gè cháng de
+脖子长 bó zi cháng
+只手长 zhī shǒu cháng
+有长的 yǒu cháng de
+腿长很多 tuǐ cháng hěn duō
+豚长两米 tún cháng liǎng mǐ
+米还长 mǐ hái cháng
+米多长 mǐ duō cháng
+多长时间 duō cháng shí jiān
+时间一长 shí jiān yī cháng
+时间长 shí jiān cháng
+白天长 bái tiān cháng
+活得长 huó de cháng
+身体一样长 shēn tǐ yī yàng cháng
+最长 zuì cháng
+更长 gèng cháng
+米长 mǐ cháng
+越来越长 yuè lái yuè cháng
+比较长 bǐ jiào cháng
+变长 biàn cháng
+太长 tài cháng
+那么长 nà me cháng
+这么长 zhè me cháng
+长尾巴 cháng wěi ba
+的长羽毛 de cháng yǔ máo
+长脖子 cháng bó zi
+长鼻子 cháng bí zi
+脏东西 zāng dōng xi
+脏地方 zāng dì fang
+脏水 zāng shuǐ
+变脏 biàn zāng
+又脏又 yòu zāng yòu
+会倒 huì dǎo
+往前倒 wǎng qián dǎo
+吹倒 chuī dǎo
+弄倒 nòng dǎo
+树倒了 shù dǎo le
+要倒了 yào dǎo le
+能倒 néng dǎo
+有空气 yǒu kōng qì
+空空的 kōng kōng de
+里弄出 lǐ nòng chū
+片子叶 piàn zǐ yè
+不好意思 bù hǎo yì si
+低下头 dī xià tóu
+好处 hǎo chu
+坏处 huài chu
+数一数 shǔ yi shǔ
+数到 shǔ dào
+数秒 shǔ miǎo
+不会倒 bù huì dǎo
+没有空气 méi yǒu kōng qì
+得空空的 de kōng kōng de
+人为什么 rén wèi shén me
+看头 kàn tóu
+公里长 gōng lǐ cháng
+身体还长 shēn tǐ hái cháng
+成长长的 chéng cháng cháng de
+# HSK 2 级多音字：核对过、读音没错的
+以为 yǐ wéi
+认为 rèn wéi
+便宜 pián yi
+或者倒在 huò zhě dǎo zài
+打倒 dǎ dǎo
+剪头发 jiǎn tóu fa
+头发 tóu fa
+一只 yī zhī
+几只 jǐ zhī
+十几只 shí jǐ zhī
+大石头 dà shí tou
+小石头 xiǎo shí tou
+木头 mù tou
+石头 shí tou
+一些弄小 yī xiē nòng xiǎo
+上弄下 shàng nòng xià
+东西弄下来 dōng xi nòng xià lái
+东西弄小 dōng xi nòng xiǎo
+东西弄得 dōng xi nòng de
+也弄不 yě nòng bù
+去弄猫 qù nòng māo
+去弄鹦鹉 qù nòng yīng wǔ
+土弄开 tǔ nòng kāi
+外面弄干净 wài miàn nòng gān jìng
+外面弄破 wài miàn nòng pò
+它弄破 tā nòng pò
+弄出来 nòng chū lái
+弄坏 nòng huài
+弄坏了 nòng huài le
+弄掉 nòng diào
+弄断 nòng duàn
+弄死 nòng sǐ
+弄清楚 nòng qīng chu
+弄短 nòng duǎn
+弄脏 nòng zāng
+弄错 nòng cuò
+木头弄下来 mù tou nòng xià lái
+树干弄开 shù gàn nòng kāi
+水弄到 shuǐ nòng dào
+水弄成鱼 shuǐ nòng chéng yú
+没有弄小 méi yǒu nòng xiǎo
+油弄到 yóu nòng dào
+皮弄下来 pí nòng xià lái
+石头弄下来 shí tou nòng xià lái
+粪弄到 fèn nòng dào
+粪弄走 fèn nòng zǒu
+肉弄开 ròu nòng kāi
+自己弄得 zì jǐ nòng de
+茎弄开 jīng nòng kāi
+草弄干净 cǎo nòng gān jìng
+草弄得 cǎo nòng de
+蚂蚁弄上 mǎ yǐ nòng shàng
+身上弄很多 shēn shàng nòng hěn duō
+身上弄泥 shēn shàng nòng ní
+身体弄干净 shēn tǐ nòng gān jìng
+那里弄干净 nà lǐ nòng gān jìng
+都弄破 dōu nòng pò
+门牙弄开 mén yá nòng kāi
+当成 dàng chéng
+意思 yì si
+有意思 yǒu yì si
+多数 duō shù
+大多数 dà duō shù
+少数 shǎo shù
+数字 shù zì
+数学 shù xué
+数学题 shù xué tí
+数量 shù liàng
+很漂亮 hěn piào liang
+漂亮 piào liang
+一片 yī piàn
+两片 liǎng piàn
+几片 jǐ piàn
+大片 dà piàn
+整片 zhěng piàn
+每片 měi piàn
+第一片 dì yī piàn
+就空出来 jiù kòng chū lái
+一个空的 yī gè kōng de
+上空 shàng kōng
+下面空着 xià miàn kōng zhe
+不空的 bù kōng de
+中间空了 zhōng jiān kōng le
+中间空的 zhōng jiān kōng de
+变成空的 biàn chéng kōng de
+变空 biàn kōng
+天空 tiān kōng
+就空了 jiù kōng le
+很多很多空的 hěn duō hěn duō kōng de
+是空的 shì kōng de
+空中 kōng zhōng
+空气 kōng qì
+还是空的 hái shì kōng de
+里面空的 lǐ miàn kōng de
+结实 jiē shi
+也脏了 yě zāng le
+太脏了 tài zāng le
+就脏了 jiù zāng le
+很脏 hěn zāng
+空气脏了 kōng qì zāng le
+衣服脏了 yī fu zāng le
+拉长 lā cháng
+长短 cháng duǎn
+长长的 cháng cháng de
+长到 zhǎng dào
+长在 zhǎng zài
+长很多 zhǎng hěn duō
+长得 zhǎng de
+长高 zhǎng gāo
+一层长出来 yī céng zhǎng chū lái
+一年长出 yī nián zhǎng chū
+一直长下去 yì zhí zhǎng xià qù
+一直长在 yì zhí zhǎng zài
+一直长 yì zhí zhǎng
+一种长在 yī zhǒng zhǎng zài
+一种长得 yī zhǒng zhǎng de
+一般长出 yì bān zhǎng chū
+一般长在 yì bān zhǎng zài
+一般长得 yì bān zhǎng de
+一起长出来 yì qǐ zhǎng chū lái
+一边长得 yī biān zhǎng de
+一边长 yī biān zhǎng
+上长出来 shàng zhǎng chū lái
+上长的 shàng zhǎng de
+上长着 shàng zhǎng zhe
+上面长得 shàng miàn zhǎng de
+上面长着 shàng miàn zhǎng zhe
+下面长出 xià miàn zhǎng chū
+下面长得 xià miàn zhǎng de
+下面长着 xià miàn zhǎng zhe
+不长了 bù zhǎng le
+不长水果 bù zhǎng shuǐ guǒ
+不长翅膀 bù zhǎng chì bǎng
+不再长了 bù zài zhǎng le
+不再长粗 bù zài zhǎng cū
+不用长那么 bù yòng zhǎng nà me
+东西长 dōng xi zhǎng
+两条腿长在 liǎng tiáo tuǐ zhǎng zài
+两边长出去 liǎng biān zhǎng chū qù
+两边长的 liǎng biān zhǎng de
+两边长 liǎng biān zhǎng
+为什么长不 wèi shén me zhǎng bù
+为什么长在 wèi shén me zhǎng zài
+为什么长得 wèi shén me zhǎng de
+为什么长着 wèi shén me zhǎng zhe
+也长得 yě zhǎng de
+人参长在 rén shēn zhǎng zài
+以后长出来 yǐ hòu zhǎng chū lái
+会长 huì zhǎng
+先长出来 xiān zhǎng chū lái
+先长叶子 xiān zhǎng yè zi
+先长好 xiān zhǎng hǎo
+先长根 xiān zhǎng gēn
+兔子长得 tù zi zhǎng de
+再长出新 zài zhǎng chū xīn
+再长新 zài zhǎng xīn
+刚长出来 gāng zhǎng chū lái
+北京鸭长得 běi jīng yā zhǎng de
+又长出 yòu zhǎng chū
+又长出来 yòu zhǎng chū lái
+口长在 kǒu zhǎng zài
+只能长出 zhǐ néng zhǎng chū
+可是长出来 kě shì zhǎng chū lái
+可是长的 kě shì zhǎng de
+右边长得 yòu biān zhǎng de
+叶子长在 yè zi zhǎng zài
+叶子长得 yè zi zhǎng de
+后长叶子 hòu zhǎng yè zi
+后面长出来 hòu miàn zhǎng chū lái
+向上长 xiàng shàng zhǎng
+向上长了 xiàng shàng zhǎng le
+向上长的 xiàng shàng zhǎng de
+向下长 xiàng xià zhǎng
+向下长了 xiàng xià zhǎng le
+嘴里长着 zuǐ lǐ zhǎng zhe
+四条长在 sì tiáo zhǎng zài
+四边长 sì biān zhǎng
+土豆长出芽 tǔ dòu zhǎng chū yá
+在长羽毛 zài zhǎng yǔ máo
+地长很多 dì zhǎng hěn duō
+地方长得 dì fāng zhǎng de
+头长得 tóu zhǎng de
+头上长的 tóu shàng zhǎng de
+头上长着 tóu shàng zhǎng zhe
+它长出 tā zhǎng chū
+它长在 tā zhǎng zài
+它长得 tā zhǎng de
+它们长出 tā men zhǎng chū
+它们长在 tā men zhǎng zài
+小花长在 xiǎo huā zhǎng zài
+小鸟长得 xiǎo niǎo zhǎng de
+小鸟长身体 xiǎo niǎo zhǎng shēn tǐ
+小鸡长得 xiǎo jī zhǎng de
+小麦长得 xiǎo mài zhǎng de
+就长不 jiù zhǎng bù
+就长不好 jiù zhǎng bù hǎo
+就长不快 jiù zhǎng bù kuài
+就长了 jiù zhǎng le
+就长什么样 jiù zhǎng shén me yàng
+就长出 jiù zhǎng chū
+就长出新 jiù zhǎng chū xīn
+就长出来 jiù zhǎng chū lái
+就长得 jiù zhǎng de
+就是长不 jiù shì zhǎng bù
+山里长出来 shān lǐ zhǎng chū lái
+山里长的 shān lǐ zhǎng de
+山鸡长得 shān jī zhǎng de
+左边长得 zuǒ biān zhǎng de
+已经长好 yǐ jīng zhǎng hǎo
+常常长在 cháng cháng zhǎng zài
+常常长得 cháng cháng zhǎng de
+开始长 kāi shǐ zhǎng
+开始长了 kāi shǐ zhǎng le
+开始长身体 kāi shǐ zhǎng shēn tǐ
+往后长的 wǎng hòu zhǎng de
+很多长在 hěn duō zhǎng zài
+怎么长 zěn me zhǎng
+慢慢长 màn màn zhǎng
+慢慢长出新 màn màn zhǎng chū xīn
+我们长身体 wǒ men zhǎng shēn tǐ
+或者长出 huò zhě zhǎng chū
+才长出来 cái zhǎng chū lái
+才长到 cái zhǎng dào
+才长叶子 cái zhǎng yè zi
+才长得 cái zhǎng de
+才能长出来 cái néng zhǎng chū lái
+才能长好 cái néng zhǎng hǎo
+才能长得 cái néng zhǎng de
+新长的 xīn zhǎng de
+昆虫长得 kūn chóng zhǎng de
+春天长出来 chūn tiān zhǎng chū lái
+是长在 shì zhǎng zài
+是长得 shì zhǎng de
+杜鹃长得 dù juān zhǎng de
+树长不好 shù zhǎng bù hǎo
+树长在 shù zhǎng zài
+树长得 shù zhǎng de
+树上长出 shù shàng zhǎng chū
+树上长出来 shù shàng zhǎng chū lái
+树上长的 shù shàng zhǎng de
+根长出来 gēn zhǎng chū lái
+根长到 gēn zhǎng dào
+根长多 gēn zhǎng duō
+根长好 gēn zhǎng hǎo
+根长得 gēn zhǎng de
+棉花长出来 mián huā zhǎng chū lái
+植物长不 zhí wù zhǎng bù
+植物长出来 zhí wù zhǎng chū lái
+植物长在 zhí wù zhǎng zài
+植物长得 zhí wù zhǎng de
+没长好 méi zhǎng hǎo
+没有长出 méi yǒu zhǎng chū
+没有长出新 méi yǒu zhǎng chū xīn
+没有长好 méi yǒu zhǎng hǎo
+没有长结实 méi yǒu zhǎng jiē shi
+海里长的 hǎi lǐ zhǎng de
+海马长得 hǎi mǎ zhǎng de
+牙长好 yá zhǎng hǎo
+用来长身体 yòng lái zhǎng shēn tǐ
+直接长出来 zhí jiē zhǎng chū lái
+真的长出来 zhēn de zhǎng chū lái
+种子长出来 zhǒng zi zhǎng chū lái
+种子长好 zhǒng zi zhǎng hǎo
+空中长出 kōng zhōng zhǎng chū
+竹子长出来 zhú zi zhǎng chū lái
+竹子长得 zhú zi zhǎng de
+竹笋长得 zhú sǔn zhǎng de
+红树长在 hóng shù zhǎng zài
+羽毛长出来 yǔ máo zhǎng chū lái
+能长一米 néng zhǎng yī mǐ
+能长两米 néng zhǎng liǎng mǐ
+能长出 néng zhǎng chū
+能长出新 néng zhǎng chū xīn
+能长出来 néng zhǎng chū lái
+能长到 néng zhǎng dào
+能长在 néng zhǎng zài
+能长差不多 néng zhǎng chà bu duō
+能长得 néng zhǎng de
+自己长出来 zì jǐ zhǎng chū lái
+自己长身体 zì jǐ zhǎng shēn tǐ
+花长得 huā zhǎng de
+花粉长好 huā fěn zhǎng hǎo
+草长在 cǎo zhǎng zài
+草长得 cǎo zhǎng de
+菊花长到 jú huā zhǎng dào
+菜长不好 cài zhǎng bù hǎo
+蜗牛长得 wō niú zhǎng de
+衣服长在 yī fu zhǎng zài
+要长出来 yào zhǎng chū lái
+要长很 yào zhǎng hěn
+要长得 yào zhǎng de
+要长的 yào zhǎng de
+要长羽毛 yào zhǎng yǔ máo
+角长结实 jiǎo zhǎng jiē shi
+豆子长出来 dòu zi zhǎng chū lái
+越长越 yuè zhǎng yuè
+身上长出 shēn shàng zhǎng chū
+身上长的 shēn shàng zhǎng de
+身上长着 shēn shàng zhǎng zhe
+还长出 hái zhǎng chū
+还长得 hái zhǎng de
+还长着 hái zhǎng zhe
+这些长在 zhè xiē zhǎng zài
+这边长得 zhè biān zhǎng de
+那边长 nà biān zhǎng
+那里长出新 nà lǐ zhǎng chū xīn
+都长不 dōu zhǎng bù
+都长出 dōu zhǎng chū
+都长出来 dōu zhǎng chū lái
+都长在 dōu zhǎng zài
+都长着 dōu zhǎng zhe
+里面长 lǐ miàn zhǎng
+里面长好 lǐ miàn zhǎng hǎo
+野草长得 yě cǎo zhǎng de
+银杏长得 yín xìng zhǎng de
+长不大 zhǎng bù dà
+长大 zhǎng dà
+长成 zhǎng chéng
+长满 zhǎng mǎn
+长芽 zhǎng yá
+雄鱼长得 xióng yú zhǎng de
+雄鸟长得 xióng niǎo zhǎng de
+马上长出来 mǎ shàng zhǎng chū lái
+鱼长得 yú zhǎng de
+鹿茸长得 lù rōng zhǎng de
+长不 zhǎng bù
+长出 zhǎng chū
+长出新 zhǎng chū xīn
+长出来 zhǎng chū lái
+长着 zhǎng zhe
+也不长 yě bù zhǎng
+就不长 jiù bù zhǎng
+多长出 duō zhǎng chū
+还在长 hái zài zhǎng
+一直在长 yì zhí zài zhǎng
+里再长 lǐ zài zhǎng
+往外长 wǎng wài zhǎng
+往上长 wǎng shàng zhǎng
+往下长 wǎng xià zhǎng
+不停地长 bù tíng de zhǎng
+年地长 nián de zhǎng
+的长毛 de cháng máo
+拉多长 lā duō cháng
+鼻子也不长 bí zi yě bù cháng
+一个长的 yī gè cháng de
+一只手长 yī zhī shǒu cháng

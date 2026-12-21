@@ -3,11 +3,11 @@
 用法（在仓库根目录）：
   python3 孩子读本/tools/build.py                 生成全部网页
   python3 孩子读本/tools/build.py --review 动物_1:1-20
-      列出这些篇里还没核对过的 HSK 3 多音字读音，核对后写进 拼音核对.txt
+      列出这些篇里还没核对过的 HSK 2、3 级多音字读音，核对后写进 拼音核对.txt
 
 网页文件夹可以直接用浏览器打开，也可以整个发布。
 
-除了每篇的生词，HSK 3 级的 300 个字也标拼音（灰色，不加底色），和生词共用一个拼音开关。
+除了每篇的生词，HSK 2 级和 3 级的各 300 个字也标拼音（灰色，不加底色），和生词共用一个拼音开关。
 这些拼音由 pypinyin 按整段上下文自动生成；多音字读错的，在 拼音核对.txt 里写上正确读音。
 """
 import html
@@ -27,11 +27,14 @@ E = html.escape
 jieba = jieba_mod()
 _words = hsk_words()
 known = {w for w, l in _words.items() if l <= TARGET_LEVEL}
-C3 = {c for c, l in hsk_chars(_words).items() if l == TARGET_LEVEL}
+_levels = hsk_chars(_words)
+# 标拼音的字：HSK 2 级和 3 级的字（1 级的字孩子已经认识），{字: 级}
+PY_LEVEL = {c: l for c, l in _levels.items() if 2 <= l <= TARGET_LEVEL}
 # 单字默认读音，以及在科普短文里两个读音都常见、每次都要核对的多音字
-DEFAULT = {c: pinyin(c, style=Style.TONE)[0][0] for c in C3}
-POLY = {c for c in C3 if len(pinyin(c, style=Style.TONE, heteronym=True)[0]) > 1}
-REAL = set('种调强转散落朝尽似待切创传奇华将曾亲')  # 血：统一读 xuè，读成 xiě 时才列出
+DEFAULT = {c: pinyin(c, style=Style.TONE)[0][0] for c in PY_LEVEL}
+POLY = {c for c in PY_LEVEL if len(pinyin(c, style=Style.TONE, heteronym=True)[0]) > 1}
+REAL = set('种调强转散落朝尽似待切创传奇华将曾亲'  # 血：统一读 xuè，读成 xiě 时才列出
+           '长脏倒空弄片数')  # HSK 2 级
 
 
 def load_checked():
@@ -55,11 +58,28 @@ def load_checked():
 CHECKED = load_checked()
 
 
+ZHI_BEFORE = set('一二三四五六七八九十百千万两几每这那哪')
+
+
+def zhi_measure(text, i):
+    """第 i 个字是量词「只」（读 zhī）：前面是数字、每、这、那，或者「很多只」「一百多只」。
+    「这只是…」「那只有…」里的「只」还是 zhǐ。pypinyin 对单独的「只」一律读 zhǐ。"""
+    if text[i] != '只' or i == 0:
+        return False
+    p, n = text[i - 1], text[i + 1:i + 2]
+    if p in '这那哪' and n and n in '是有能要好会在':
+        return False
+    return p in ZHI_BEFORE or (p == '多' and i > 1 and text[i - 2] in '很十百千万')
+
+
 def char_pinyin(text):
     """逐字拼音（带声调，轻声不标），按整段上下文判断多音字；返回的列表和 text 一样长。"""
     r = [x[0] for x in pinyin(text, style=Style.TONE, errors=lambda s: list(s))]
     if len(r) != len(text):
         raise ValueError(f'拼音和文字对不齐：{text}')
+    for i in range(len(text)):
+        if zhi_measure(text, i):
+            r[i] = 'zhī'
     return r
 
 HEAD = """<!DOCTYPE html>
@@ -76,7 +96,7 @@ HEAD = """<!DOCTYPE html>
 </head>
 """
 SEARCH = ('一本给孩子读的中文科普读本：把 1980 年代版《十万个为什么》的短文改写成 HSK 3 水平，'
-          '每篇两三百字、只有几个生词。生词和 HSK 3 级的字上方标拼音，可以只标第一次、每次都标或隐藏，还能放大字号。'
+          '每篇两三百字、只有几个生词。生词和 HSK 2、3 级的字上方标拼音，可以只标第一次、每次都标或隐藏，还能放大字号。'
           '每篇有生词表、想一想问题和给家长的参考答案。像一套夜空封面的分级读物、儿童绘本。')
 HERO_SVG = """
 <svg viewBox="0 0 640 420" role="img" aria-label="夜空、月亮、星星和草地上的萤火虫">
@@ -128,20 +148,20 @@ TOOLS = """<div class="tools band" style="padding-block:10px">
    <button type="button" data-v="22px" aria-pressed="true">中</button>
    <button type="button" data-v="26px" aria-pressed="false">大</button>
   </div>
-  <span class="legend"><i>黄底</i>是这篇的生词，灰色拼音是 HSK 3 级的字</span>
+  <span class="legend"><i>黄底</i>是这篇的生词，灰色拼音是 HSK 2、3 级的字</span>
  </div>
 </div>"""
 HOW = """<ol class="how">
  <li><b>先认生词</b>读之前，和孩子一起看右边的生词表，读拼音、说意思。</li>
  <li><b>大人先读一遍</b>第一遍由大人读给孩子听，孩子用手指着字跟着看。</li>
- <li><b>孩子自己读</b>第二遍让孩子自己读。灰色拼音标的是 HSK 3 级的字，帮孩子认字。熟悉了，就把拼音换成“不标”。</li>
+ <li><b>孩子自己读</b>第二遍让孩子自己读。灰色拼音标的是 HSK 2、3 级的字，帮孩子认字。熟悉了，就把拼音换成“不标”。</li>
  <li><b>想一想</b>读完回答“想一想”，可以对照给家长的参考答案。有的篇还有小实验。</li>
 </ol>"""
 FOOT = """<footer class="band">
  <div class="wrap">
   <p><b>怎么检查的：</b>每篇的标题、正文、问题和生词解释，都按 HSK 3.0（2021 年《国际中文教育中文水平等级标准》）1–3 级的 2,245 个词逐词核对。只有 HSK 1–3 级的词和每篇列出的生词，或者由它们组成的词，才算“能读懂”。分词用的是 jieba。原文的覆盖率是用同样方法算出来的。</p>
   <p><b>改写原则：</b>保留每篇的问题和核心答案，以及生活里的例子；删掉学科术语、长串名词和数字；句子尽量不超过 20 个字；书面语换成口语，比如“由于”换成“因为”，“象”换成“像”；过时或不准确的科学内容已经更正，有改动的篇目都附了说明。</p>
-  <p>拼音按《现代汉语词典》标注，轻声不标声调，比如“星星 xīng xing”“耳朵 ěr duo”。生词的拼音是逐个手写的；HSK 3 级 300 个字的拼音由 pypinyin 按上下文生成，多音字逐个核对过。原文来自 1980 年代版《十万个为什么》电子化项目。</p>
+  <p>拼音按《现代汉语词典》标注，轻声不标声调，比如“星星 xīng xing”“耳朵 ěr duo”。生词的拼音是逐个手写的；HSK 2、3 级各 300 个字的拼音由 pypinyin 按上下文生成，多音字逐个核对过。原文来自 1980 年代版《十万个为什么》电子化项目。</p>
  </div>
 </footer>
 <script src="app.js"></script>
@@ -168,7 +188,7 @@ def target_spans(text, targets):
 
 
 def mark(text, targets, seen):
-    """生词加高亮拼音（class t），其他 HSK 3 的字加灰色拼音（class c3）。
+    """生词加高亮拼音（class t），其他 HSK 2、3 级的字加灰色拼音（class c2、c3）。
     seen 记录这一篇里已经出现过的生词和字，用来区分“第一次”。"""
     spans = target_spans(text, targets)
     pys = char_pinyin(text)
@@ -183,12 +203,12 @@ def mark(text, targets, seen):
             i = end
             continue
         c = text[i]
-        if c in C3:
+        if c in PY_LEVEL:
             out.append(E(''.join(plain)))
             plain = []
             first = ' first' if ('字', c) not in seen else ''
             seen.add(('字', c))
-            out.append(f'<ruby class="c3{first}">{E(c)}<rt>{E(pys[i])}</rt></ruby>')
+            out.append(f'<ruby class="c{PY_LEVEL[c]}{first}">{E(c)}<rt>{E(pys[i])}</rt></ruby>')
         else:
             plain.append(c)
         i += 1
@@ -332,7 +352,7 @@ def is_checked(text, i, w, pos):
 
 
 def review(args):
-    """列出还没核对过的 HSK 3 多音字读音。
+    """列出还没核对过的 HSK 2、3 级多音字读音。
 
     要核对的：REAL 里的字（两个读音都常见），以及 pypinyin 没用单字默认读音的字。
     按 jieba 分出的词归类；单字词带上前后一个词。拼音核对.txt 里有这个词
@@ -357,7 +377,7 @@ def review(args):
                         if c not in POLY or i in skip:
                             continue
                         rd = pys[i]
-                        if c not in REAL and rd == DEFAULT[c]:
+                        if c not in REAL and rd == DEFAULT[c] or zhi_measure(text, i):
                             continue
                         if len(w) > 1:
                             key, cands = w, [(w, pos)]
