@@ -751,3 +751,5 @@
 照相 zhào xiàng
 船长 chuán zhǎng
 长度 cháng dù
+曾有过 céng yǒu guò
+哪边长 nǎ biān zhǎng
