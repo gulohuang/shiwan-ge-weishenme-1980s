@@ -91,7 +91,7 @@ header.vol .wrap{grid-template-columns:minmax(0,1fr)}
 .meta{align-items:center}
 .prt{margin-left:auto;font:inherit;font-size:15px;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
 .prt:hover{border-color:var(--acc);color:var(--acc)}
-/* 打印本篇（.pl）：A4 一页的版式。点按钮时加上，打印完去掉；--pz 是为了放进一页而缩小的比例 */
+/* 打印本篇（.pl）：A4 一页的版式，拼音一律印成黑色。点按钮时加上，打印完去掉；--pz 是为了放进一页而缩小的比例 */
 @page{size:A4;margin:12mm}
 .pl{width:186mm;max-width:none;border:0;margin:0;padding:0;color:#000;background:#fff;color-scheme:light;--z:var(--pz,1)}
 .pl .src,.pl details,.pl .prt{display:none}
@@ -101,9 +101,9 @@ header.vol .wrap{grid-template-columns:minmax(0,1fr)}
 .pl .cols{display:block}
 .pl .text{max-width:none;font-size:calc(var(--fs,22px)*var(--z));line-height:2.2}
 .pl .text p{margin:0 0 .35em}
-.pl rt{font-size:calc(12px*var(--z));color:#444}
+.pl rt,.pl ruby.c2 rt,.pl ruby.c3 rt{font-size:calc(12px*var(--z));color:#000}
 .pl ruby.t{background:#fff1a8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pl ruby.t rt{color:#b3300f}
+.pl ruby.t rt{color:#000}
 .pl .think{background:none;border:1px solid #bbb;border-radius:10px;padding:calc(4px*var(--z)) 14px;margin-top:calc(8px*var(--z))}
 .pl .think>b{font-size:calc(20px*var(--z));color:#000}
 .pl .words{background:none;border:1px solid #bbb;border-radius:10px;padding:calc(6px*var(--z)) 14px;margin-top:calc(10px*var(--z))}
@@ -112,7 +112,7 @@ header.vol .wrap{grid-template-columns:minmax(0,1fr)}
 .pl .words li{padding:calc(4px*var(--z)) 0;border-top:1px solid #ddd}
 .pl .words li:nth-child(2){border-top:0}
 .pl .words b{font-size:calc(24px*var(--z))}
-.pl .words .py{font-size:calc(14px*var(--z));color:#b3300f}
+.pl .words .py{font-size:calc(14px*var(--z));color:#000}
 .pl .words .ex{font-size:calc(15px*var(--z));line-height:2.1}
 .pl .words .ex rt{font-size:calc(10px*var(--z))}
 @media print{
@@ -126,7 +126,7 @@ header.vol .wrap{grid-template-columns:minmax(0,1fr)}
 /* 生成 PDF 用的副本（.snap）：注音改成上下两行，拼音在上，字在下 */
 .snap .rb{display:inline-block;text-align:center;vertical-align:baseline;text-indent:0}
 .snap .rb>.b{display:block;line-height:1.3}
-.snap .rb>.r{display:block;font:calc(12px*var(--z))/1.25 system-ui,sans-serif;color:#444;white-space:nowrap;padding:0 1px}
+.snap .rb>.r{display:block;font:calc(12px*var(--z))/1.25 system-ui,sans-serif;color:#000;white-space:nowrap;padding:0 1px}
 .snap .words .ex .rb>.r{font-size:calc(10px*var(--z))}
 .snap .t .b{background:#fff1a8}
-.snap .t .r{color:#b3300f}
+.snap .t .r{color:#000}
