@@ -238,7 +238,7 @@ def article_html(stem, vname, a, orig):
     note = f'<p class="note"><b>改动说明</b>{E(a["note"])}</p>' if a['note'] else ''
     return f"""
 <article id="n{a["n"]}">
- <div class="meta"><span class="no">第 {a["n"]} 篇</span><span class="subj">{E(vname)}</span></div>
+ <div class="meta"><span class="no">第 {a["n"]} 篇</span><span class="subj">{E(vname)}</span><button type="button" class="prt" data-print aria-label="打印第 {a["n"]} 篇">打印本篇</button></div>
  <h2>{title}</h2>
  <div class="cols">
   <div class="text">{body}

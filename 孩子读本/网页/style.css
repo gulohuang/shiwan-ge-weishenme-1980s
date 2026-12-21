@@ -88,3 +88,38 @@ header.vol .wrap{grid-template-columns:minmax(0,1fr)}
 .vols span{font-size:14px;color:var(--soft)}
 .vols .bar{height:10px;margin:8px 0 4px}
 .vols .todo{opacity:.55;pointer-events:none}
+.meta{align-items:center}
+.prt{margin-left:auto;font:inherit;font-size:15px;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.prt:hover{border-color:var(--acc);color:var(--acc)}
+/* 打印本篇（.pl）：A4 一页的版式。点按钮时加上，打印完去掉；--pz 是为了放进一页而缩小的比例 */
+@page{size:A4;margin:12mm}
+.pl{width:186mm;max-width:none;border:0;margin:0;padding:0;color:#000;background:#fff;color-scheme:light;--z:var(--pz,1)}
+.pl .src,.pl details,.pl .prt{display:none}
+.pl .meta{font-size:calc(12px*var(--z));color:#555;margin-bottom:2px}
+.pl .meta .no{color:#000}
+.pl h2{font-size:calc(30px*var(--z));line-height:1.6;margin:0 0 calc(6px*var(--z))}
+.pl .cols{display:block}
+.pl .text{max-width:none;font-size:calc(var(--fs,22px)*var(--z));line-height:2.2}
+.pl .text p{margin:0 0 .35em}
+.pl rt{font-size:calc(12px*var(--z));color:#444}
+.pl ruby.t{background:#fff1a8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pl ruby.t rt{color:#b3300f}
+.pl .think{background:none;border:1px solid #bbb;border-radius:10px;padding:calc(4px*var(--z)) 14px;margin-top:calc(8px*var(--z))}
+.pl .think>b{font-size:calc(20px*var(--z));color:#000}
+.pl .words{background:none;border:1px solid #bbb;border-radius:10px;padding:calc(6px*var(--z)) 14px;margin-top:calc(10px*var(--z))}
+.pl .words h3{font-size:calc(13px*var(--z));color:#555;margin:0 0 2px}
+.pl .words ul{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.pl .words li{padding:calc(4px*var(--z)) 0;border-top:1px solid #ddd}
+.pl .words li:nth-child(2){border-top:0}
+.pl .words b{font-size:calc(24px*var(--z))}
+.pl .words .py{font-size:calc(14px*var(--z));color:#b3300f}
+.pl .words .ex{font-size:calc(15px*var(--z));line-height:2.1}
+.pl .words .ex rt{font-size:calc(10px*var(--z))}
+@media print{
+ .prt{display:none}
+ body.print-one{background:#fff}
+ body.print-one>:not(main),body.print-one main article:not(.print-me){display:none}
+ body.print-one main{padding:0}
+ body.print-one main .wrap{max-width:none}
+ body.print-one article.print-me{break-before:auto;break-inside:avoid}
+}
