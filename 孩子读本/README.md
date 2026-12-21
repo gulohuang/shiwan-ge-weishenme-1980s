@@ -8,6 +8,8 @@
 - 每篇的标题、正文、问题和生词解释都逐词核对过：只用 HSK 1–3 级的 2,245 个词和本篇列出的生词，或者由它们组成的词。
 - 原文里过时或不准确的科学内容已经更正，有改动的篇目附“改动说明”。
 
+在线阅读：https://gulohuang.github.io/shiwan-ge-weishenme-1980s/孩子读本/网页/index.html （GitHub Pages，随 `main` 自动更新）。在这里点“打印本篇”会直接弹出浏览器的打印窗口；在 claude.ai 里打开时，网页不能自己打印，按钮改为下载一页 A4 的 PDF。
+
 进度：见 [网页/index.html](网页/index.html) 或运行 `check.py`（下文）。
 
 ## 为什么要改写
