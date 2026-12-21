@@ -776,3 +776,5 @@
 数往上走 shù wǎng shàng zǒu
 数往下走 shù wǎng xià zǒu
 所以数是 suǒ yǐ shù shì
+弄走 nòng zǒu
+变强 biàn qiáng
