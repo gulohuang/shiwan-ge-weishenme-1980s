@@ -1041,3 +1041,10 @@
 不同的数 bù tóng de shù
 一样的数 yí yàng de shù
 数一大 shù yī dà
+的数 de shù
+个数 gè shù
+分数 fēn shù
+双数 shuāng shù
+约数 yuē shù
+奇数 jī shù
+偶数 ǒu shù
