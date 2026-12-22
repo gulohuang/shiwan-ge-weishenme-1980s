@@ -1066,3 +1066,5 @@
 什么数 shén me shù
 平方数 píng fāng shù
 虚数 xū shù
+两位数 liǎng wèi shù
+会算数 huì suàn shù
