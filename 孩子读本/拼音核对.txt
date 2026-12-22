@@ -1063,3 +1063,6 @@
 倍数 bèi shù
 公约数 gōng yuē shù
 公倍数 gōng bèi shù
+什么数 shén me shù
+平方数 píng fāng shù
+虚数 xū shù
