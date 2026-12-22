@@ -1099,3 +1099,5 @@
 长边 cháng biān
 边长的形状 biān cháng de xíng zhuàng
 下面长的梯形 xià miàn cháng de tī xíng
+对称 duì chèn
+影子越长 yǐng zi yuè cháng
