@@ -1056,3 +1056,10 @@
 负数 fù shù
 自然数 zì rán shù
 数不完 shǔ bù wán
+不用去数 bú yòng qù shǔ
+数得完 shǔ de wán
+质数 zhì shù
+合数 hé shù
+倍数 bèi shù
+公约数 gōng yuē shù
+公倍数 gōng bèi shù
