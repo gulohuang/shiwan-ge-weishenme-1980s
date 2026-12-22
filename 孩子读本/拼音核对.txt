@@ -1081,3 +1081,5 @@
 倒数第二 dào shǔ dì èr
 二十四种 èr shí sì zhǒng
 东西长短 dōng xi cháng duǎn
+斐波那契数 fěi bō nà qì shù
+这些数 zhè xiē shù
