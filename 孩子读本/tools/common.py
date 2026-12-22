@@ -45,7 +45,7 @@ def hsk_chars(word_level=None):
         for c in read_list(os.path.join(HSK_DIR, f'汉字_HSK{name}.txt')):
             if len(c) == 1:
                 lv.setdefault(c, LV[name])
-    # 原始字表缺“入”（2999/3000 字）：词表里出现、字表里没有的字，按所在词的级别补上
+    # 原始 2 级字表里的“入”误作“人”（和 1 级重复，只有 2999 个不同的字）：词表里出现、字表里没有的字，按所在词的级别补上
     for w, l in sorted((word_level or hsk_words()).items(), key=lambda x: x[1]):
         for c in w:
             lv.setdefault(c, l)
