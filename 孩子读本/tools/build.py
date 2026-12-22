@@ -27,6 +27,7 @@ E = html.escape
 jieba = jieba_mod()
 _words = hsk_words()
 known = {w for w, l in _words.items() if l <= TARGET_LEVEL}
+known2 = {w for w, l in _words.items() if l <= 2}
 _levels = hsk_chars(_words)
 # 标拼音的字：HSK 2 级和 3 级的字（1 级的字孩子已经认识），{字: 级}
 PY_LEVEL = {c: l for c, l in _levels.items() if 2 <= l <= TARGET_LEVEL}
@@ -159,7 +160,7 @@ HOW = """<ol class="how">
 </ol>"""
 FOOT = """<footer class="band">
  <div class="wrap">
-  <p><b>怎么检查的：</b>每篇的标题、正文、问题和生词解释，都按 HSK 3.0（2021 年《国际中文教育中文水平等级标准》）1–3 级的 2,245 个词逐词核对。只有 HSK 1–3 级的词和每篇列出的生词，或者由它们组成的词，才算“能读懂”。分词用的是 jieba。原文的覆盖率是用同样方法算出来的。</p>
+  <p><b>怎么检查的：</b>每篇的标题、正文、问题和生词解释，都按 HSK 3.0（2021 年《国际中文教育中文水平等级标准》）1–3 级的 2,245 个词逐词核对。只有 HSK 1–3 级的词和每篇列出的生词，或者由它们组成的词，才算“能读懂”。分词用的是 jieba。原文的覆盖率是用同样方法算出来的。改写后的“HSK 2 能读懂”只按 HSK 1–2 级的词和每篇列出的生词算，后面的“生词”是超出 HSK 2 的词数（包括列出的生词）。</p>
   <p><b>改写原则：</b>保留每篇的问题和核心答案，以及生活里的例子；删掉学科术语、长串名词和数字；句子尽量不超过 20 个字；书面语换成口语，比如“由于”换成“因为”，“象”换成“像”；过时或不准确的科学内容已经更正，有改动的篇目都附了说明。</p>
   <p>拼音按《现代汉语词典》标注，轻声不标声调，比如“星星 xīng xing”“耳朵 ěr duo”。生词的拼音是逐个手写的；HSK 2、3 级各 300 个字的拼音由 pypinyin 按上下文生成，多音字逐个核对过。原文来自 1980 年代版《十万个为什么》电子化项目。</p>
  </div>
@@ -223,6 +224,16 @@ def original_stats(orig):
     return han_len(text), round(100 * (1 - len(unk) / max(1, len(toks)))), len(set(unk))
 
 
+def hsk2_stats(a):
+    """改写后按 HSK 2 算：HSK 1–2 的词和本篇生词算能读懂；生词 = 超出 HSK 2 的词（含本篇生词）。"""
+    text = '\n'.join([a['title']] + a['paras'])
+    toks = tokens(jieba, text)
+    tw = {t['word'] for t in a['targets']}
+    unk = [t for t in toks if not readable(t, known2 | tw)]
+    beyond = set(unk) | {w for w in tw if w in text and not readable(w, known2)}
+    return round(100 * (1 - len(unk) / max(1, len(toks)))), len(beyond)
+
+
 def article_html(stem, vname, a, orig):
     tg = {t['word']: t['py'] for t in a['targets']}
     seen = set()
@@ -235,6 +246,7 @@ def article_html(stem, vname, a, orig):
         for t in a['targets']) or '<li><span class="ex">这篇没有生词，全部是 HSK 1–3 的词。</span></li>'
     chars = han_len(''.join([a['title']] + a['paras']))
     oc, ocov, ounk = original_stats(orig)
+    cov2, unk2 = hsk2_stats(a)
     note = f'<p class="note"><b>改动说明</b>{E(a["note"])}</p>' if a['note'] else ''
     return f"""
 <article id="n{a["n"]}">
@@ -248,8 +260,8 @@ def article_html(stem, vname, a, orig):
   <aside class="words"><h3>这篇的生词 · {len(a["targets"])} 个</h3><ul>{words}</ul></aside>
  </div>
  <div class="src">
-  <div class="bar"><span>原文 {oc} 字 · HSK 3 能读懂 {ocov}% · 生词 {ounk} 个</span><i style="width:{ocov}%"></i></div>
-  <div class="bar now"><span>改写 {chars} 字 · HSK 3 能读懂 100% · 生词 {len(a["targets"])} 个</span><i style="width:100%"></i></div>
+  <div class="bar"><span>原文 {oc} 字 · HSK&nbsp;3 能读懂 {ocov}% · 生词 {ounk} 个</span><i style="width:{ocov}%"></i></div>
+  <div class="bar now"><span>改写 {chars} 字 · HSK&nbsp;3 能读懂 100% · 生词 {len(a["targets"])} 个 · HSK&nbsp;2 能读懂 {cov2}% · 生词 {unk2} 个</span><i style="width:100%"></i></div>
   <p>原文：1980 年代版《十万个为什么》{E(vname)}第 {a["n"]} 篇《{E(orig["title"].rstrip("？?"))}》</p>
   {note}
  </div>
