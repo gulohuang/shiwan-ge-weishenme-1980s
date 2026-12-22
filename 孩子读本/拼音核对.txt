@@ -1048,3 +1048,11 @@
 约数 yuē shù
 奇数 jī shù
 偶数 ǒu shù
+一直数下去 yì zhí shǔ xià qù
+一些数 yī xiē shù
+小数 xiǎo shù
+整数 zhěng shù
+正数 zhèng shù
+负数 fù shù
+自然数 zì rán shù
+数不完 shǔ bù wán
