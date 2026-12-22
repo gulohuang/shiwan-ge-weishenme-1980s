@@ -1068,3 +1068,8 @@
 虚数 xū shù
 两位数 liǎng wèi shù
 会算数 huì suàn shù
+三位数 sān wèi shù
+人数 rén shù
+场数 chǎng shù
+猜数 cāi shù
+一个一个数 yí gè yí gè shǔ
