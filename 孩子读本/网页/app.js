@@ -2,7 +2,7 @@
  const root = document.body;
  const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
  const groups = {
-  py: v => { root.classList.remove('py-first','py-all','py-none'); root.classList.add(v); },
+  py: v => { root.classList.remove('py-first','py-all','py-every','py-none'); root.classList.add(v); },
   fs: v => root.style.setProperty('--fs', v)
  };
  for (const [id, apply] of Object.entries(groups)) {
@@ -32,14 +32,14 @@
   }
   return z;
  }
- const pyForPrint = () => root.classList.contains('py-all') ? 'py-all' : 'py-first';  // 选了“不标”，打印时仍按“第一次标”
+ const pyForPrint = () => ['py-all', 'py-every'].find(c => root.classList.contains(c)) || 'py-first';  // 选了“不标”，打印时仍按“第一次标”
  let undo = null;
  const restore = () => { if (undo) { undo(); undo = null; } };
  window.addEventListener('afterprint', restore);
 
  function printHere(art) {
   restore();
-  const was = ['py-first', 'py-all', 'py-none'].find(c => root.classList.contains(c));
+  const was = ['py-first', 'py-all', 'py-every', 'py-none'].find(c => root.classList.contains(c));
   const py = pyForPrint();
   if (was !== py) root.classList.replace(was, py);
   root.classList.add('print-one');
@@ -116,7 +116,7 @@ Promise.race([fontsDone,slow]).then(ok=>{
  }));
  async function snapshot(art) {
   const h2c = await loadH2C();
-  const was = ['py-first', 'py-all', 'py-none'].find(c => root.classList.contains(c));
+  const was = ['py-first', 'py-all', 'py-every', 'py-none'].find(c => root.classList.contains(c));
   const py = pyForPrint();
   const box = document.createElement('div');
   box.style.cssText = 'position:absolute;left:-12000px;top:0;background:#fff;color-scheme:light';

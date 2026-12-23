@@ -8,7 +8,9 @@
 网页文件夹可以直接用浏览器打开，也可以整个发布。
 
 除了每篇的生词，HSK 2 级和 3 级的各 300 个字也标拼音（灰色，不加底色），和生词共用一个拼音开关。
-这些拼音由 pypinyin 按整段上下文自动生成；多音字读错的，在 拼音核对.txt 里写上正确读音。
+其他字也带着拼音，只在选“每个字都标”时显示。
+这些拼音由 pypinyin 按整段上下文自动生成，再按 plain_reading() 的规则改正「地、得、着、了」等
+常用多音字，「一」「不」标变调；多音字读错的，在 拼音核对.txt 里写上正确读音。
 """
 import html
 import os
@@ -73,14 +75,171 @@ def zhi_measure(text, i):
     return p in ZHI_BEFORE or (p == '多' and i > 1 and text[i - 2] in '很十百千万')
 
 
+def is_han(c):
+    return '\u4e00' <= c <= '\u9fff'
+
+
+TONE_MARKS = {ch: t for t, chars in enumerate(('āēīōūǖ', 'áéíóúǘ', 'ǎěǐǒǔǚ', 'àèìòùǜ'), 1) for ch in chars}
+
+
+def tone(py):
+    """音节的声调 1–4，轻声为 0。"""
+    return next((TONE_MARKS[ch] for ch in py if ch in TONE_MARKS), 0)
+
+
+# 「地」读 de（结构助词）：前面是这些修饰语，或者是重叠的词（慢慢、一点一点、上上下下、一前一后……）
+DI_ADV = ('用力', '来回', '大声', '不停', '认真', '安全', '用心', '准确', '简单', '高兴', '容易', '重复',
+          '平安', '一样', '面对面', '小心', '仔细', '清楚', '不断', '突然', '飞快', '自由', '均匀',
+          '好奇', '明显', '自然', '专心', '慢', '快', '那边', '”', '"')
+DI_ADV_RE = re.compile(r'(?:很|更|最|非常|特别|十分|越来越)[\u4e00-\u9fff]{1,2}$|'
+                       r'一(.{1,3})[又接带连跟]一\1$|一.[一不].$|不.不.$|.来.去$')
+DI_NOUN = ('地图', '地球', '地方', '地面', '地震', '地区', '地板', '地壳', '地下水', '地理', '地址', '地铁')
+# 「得」读 dé（得病、得到）：前面是这些词，或者在句子开头
+DE_GET_PREV = ('人', '就', '会', '可能', '容易', '因为', '为什么', '再', '以前', '科学家', '也', '都', '还')
+DE_NEUTRAL = ('舍不得', '怪不得', '巴不得', '恨不得', '顾不得', '了不得', '免不得', '少不得', '怨不得',
+              '记不得', '认不得', '动不得', '吃不得')
+# 「着」前面是这些动词时读 zhe（跟着火、围着火星、停着不动），不读 zháo
+ZHE_PREV = set('跟围冒停坐站附带藏躺看放朝迎对背向拿照挨靠举抱等拉装穿指按打随低张想留连隔盖握捧扶顺沿趴蹲飘挂开')
+ER_SUFFIX = set('会点玩事哪这那孩活块边坎')    # 一会儿、一点儿、好玩儿……的「儿」读轻声 er
+NUM_BEFORE = set('0123456789一二三四五六七八九十两每几')
+PUNCT_OR_START = set('，。、？！：；“”"‘’（）《》…—- ')
+
+
+def plain_reading(text, i, r):
+    """HSK 1 级常用多音字的读音。pypinyin 常把「慢慢地」读成 dì、「跑得快」读成 dé、
+    「都会」读成 dū，这里按前后文改正；返回 None 表示不改。"""
+    c, L, p = text[i], text[:i], text[i - 1:i]
+    nx, w2, prev2 = text[i + 1:i + 2], text[i:i + 2], text[i - 1:i + 1]
+    if c == '的':
+        return 'dí' if w2 == '的确' else 'dì' if prev2 == '目的' else 'de'
+    if c == '地':
+        if text.startswith(DI_NOUN, i) or not L or L.endswith(('的', '看看', '看清楚', '看不清楚')):
+            return 'dì'
+        for n in (1, 2, 3, 4):
+            if len(L) >= 2 * n and L[-n:] == L[-2 * n:-n] and all(map(is_han, L[-n:])):
+                return 'de'
+        if len(L) >= 4 and L[-4] == L[-3] and L[-2] == L[-1] and is_han(L[-1]):
+            return 'de'
+        return 'de' if L.endswith(DI_ADV) or DI_ADV_RE.search(L) else 'dì'
+    if c == '得':
+        if text.startswith(('得到', '得出'), i) and p and p in '用闻看找买听吃做拿碰够摸想猜说分认算':
+            return 'de'    # 用得到、看得出来
+        if text.startswith(('得到', '得不到', '得出', '得病', '得分', '得奖', '得意', '得知'), i):
+            return 'dé'
+        if text[i - 2:i + 1] in DE_NEUTRAL:
+            return 'de'
+        if p == '不' or prev2 in ('获得', '心得'):
+            return 'dé'
+        if L.endswith('容易') and nx == '多':
+            return 'de'
+        if not L or (p in PUNCT_OR_START and p not in '”"’') or L.endswith(DE_GET_PREV):
+            return 'dé'
+        return 'de'
+    if c == '着':
+        if w2 in ('着急', '着凉', '着迷') or prev2 in ('睡着', '点着') or \
+                text[i - 2:i + 1] in ('睡不着', '点不着', '找不着', '摸不着', '用不着', '够不着'):
+            return 'zháo'
+        if prev2 == '附着' or w2 in ('着陆', '着色', '着重'):
+            return 'zhuó'
+        if nx and nx in '火了不过完起' and p not in ZHE_PREV:
+            return 'zháo'
+        if p == '好' and (not nx or nx in PUNCT_OR_START):
+            return 'zháo'
+        return 'zhe'
+    if c == '了':
+        if (p == '不' and i >= 2) or w2 == '了解' or text[i:i + 3] in ('了不起', '了不得'):
+            return 'liǎo'
+        return 'le'
+    if c == '都':
+        if prev2 == '首都' or w2 == '都市' or (prev2 == '大都' and (i < 2 or text[i - 2] in PUNCT_OR_START)):
+            return 'dū'    # 大都（大多）只在句子开头算
+        return 'dōu'
+    if c == '和':
+        return 'huo' if prev2 in ('暖和', '软和', '搅和', '掺和') else 'hé'
+    if c == '还':
+        return 'huán' if w2 in ('还礼', '还钱', '还书') or prev2 == '归还' else 'hái'
+    if c == '看':
+        return 'kān' if w2 in ('看守', '看管', '看护') else 'kàn'
+    if c == '没':
+        return 'mò' if prev2 in ('淹没', '沉没', '埋没', '出没') else 'méi'
+    if c == '呢':
+        return 'ne'
+    if c == '给':
+        return 'jǐ' if prev2 in ('供给', '补给', '自给') or w2 == '给予' else 'gěi'
+    if c == '儿':
+        return 'er' if p in ER_SUFFIX else 'ér'
+    if c == '谁':
+        return 'shéi'
+    if c == '少':
+        return 'shào' if w2 in ('少年', '少女', '少儿', '少先') and p != '多' else 'shǎo'
+    if c == '分':
+        if prev2 == '部分':
+            return 'fen'
+        if w2 in ('分数', '分子'):
+            return 'fēn'
+    if c == '干':
+        if prev2 in ('树干', '主干', '枝干', '骨干') or p == '谁' or \
+                w2 in ('干活', '干什', '干坏', '干嘛', '干部') or text.startswith('干了很多活', i):
+            return 'gàn'
+        return 'gān'
+    if c == '场':
+        return 'cháng' if re.match(r'大?[雨雪寒暖春秋风病暴霜雾]', text[i + 1:i + 3]) else 'chǎng'
+    if c == '行':
+        if p in NUM_BEFORE or w2 in ('行列', '行数') or prev2 == '银行' or text[i:i + 3] == '行和行' \
+                or text[i - 2:i + 1] == '行和行':
+            return 'háng'
+        return 'xíng'
+    if c == '方' and prev2 == '地方':
+        return 'fang'
+    if c == '服' and prev2 == '衣服':
+        return 'fu'
+    if c == '中' and r[i] == 'zhòng' and (w2 == '中医' or not (text[i - 1:i + 1] in ('打中', '射中', '击中', '猜中', '看中', '选中', '命中', '说中')
+                                             or w2 in ('中毒', '中暑', '中奖', '中弹'))):
+        return 'zhōng'
+    return None
+
+
+def yi_bu(text, i, r):
+    """「一」「不」按实际读音标变调（小学课本的标法）：在第四声前读第二声（一个 yí gè、不对 bú duì），
+    「一」在第一、二、三声前读第四声（一些 yì xiē）；「一」单用、在句末、表示序数时读 yī（第一、十一、统一）；
+    「看一看」「好不好」里读轻声。"""
+    c, p, nx = text[i], text[i - 1:i], text[i + 1:i + 2]
+    if c == '一':
+        if r[i] == 'yi':
+            return 'yi'
+        after = text[i + 2:i + 3]
+        if p and p == nx and is_han(p) and text[i - 2:i - 1] != '一' and p != '把' and \
+                not (after and after in '儿子') and not (p == '种' and is_han(after)):
+            return 'yi'    # 看一看；不包括「会一会儿」「下一下子」「把一把刀」「种一种树」
+        if not nx or not is_han(nx) or nx in '一二三四五六七八九十〇零月号楼班' or \
+                (p and p in '十第统唯之初同单逐专划') or text[i - 2:i] in ('星期', '礼拜') or \
+                text.startswith('一年级', i):
+            return 'yī'
+    else:
+        if r[i] == 'bu' or (p and p == nx and is_han(p)):
+            return 'bu'
+        if not nx or not is_han(nx):
+            return 'bù'
+    t = tone(r[i + 1]) or tone(pinyin(nx, style=Style.TONE)[0][0])
+    if c == '一':
+        return 'yí' if t == 4 else 'yì'
+    return 'bú' if t == 4 else 'bù'
+
+
 def char_pinyin(text):
-    """逐字拼音（带声调，轻声不标），按整段上下文判断多音字；返回的列表和 text 一样长。"""
+    """逐字拼音（带声调，轻声不标），按整段上下文判断多音字；返回的列表和 text 一样长。
+    顺序：pypinyin（已载入 拼音核对.txt 里的词）→ HSK 1 级多音字的规则 → 「一」「不」变调。"""
     r = [x[0] for x in pinyin(text, style=Style.TONE, errors=lambda s: list(s))]
     if len(r) != len(text):
         raise ValueError(f'拼音和文字对不齐：{text}')
     for i in range(len(text)):
         if zhi_measure(text, i):
             r[i] = 'zhī'
+        else:
+            r[i] = plain_reading(text, i, r) or r[i]
+    for i, c in enumerate(text):
+        if c in '一不':
+            r[i] = yi_bu(text, i, r)
     return r
 
 HEAD = """<!DOCTYPE html>
@@ -97,7 +256,7 @@ HEAD = """<!DOCTYPE html>
 </head>
 """
 SEARCH = ('一本给孩子读的中文科普读本：把 1980 年代版《十万个为什么》的短文改写成 HSK 3 水平，'
-          '每篇两三百字、只有几个生词。生词和 HSK 2、3 级的字上方标拼音，可以只标第一次、每次都标或隐藏，还能放大字号。'
+          '每篇两三百字、只有几个生词。生词和 HSK 2、3 级的字上方标拼音，可以只标第一次、每次都标、每个字都标或隐藏，还能放大字号。'
           '每篇有生词表、想一想问题和给家长的参考答案。像一套夜空封面的分级读物、儿童绘本。')
 HERO_SVG = """
 <svg viewBox="0 0 640 420" role="img" aria-label="夜空、月亮、星星和草地上的萤火虫">
@@ -139,8 +298,9 @@ TOOLS = """<div class="tools band" style="padding-block:10px">
  <div class="wrap">
   <span class="lbl">拼音</span>
   <div class="seg" id="py">
-   <button type="button" data-v="py-first" aria-pressed="true">第一次标</button>
-   <button type="button" data-v="py-all" aria-pressed="false">每次都标</button>
+   <button type="button" data-v="py-first" aria-pressed="true" title="生词和 HSK 2、3 级的字，只在第一次出现时标拼音">第一次标</button>
+   <button type="button" data-v="py-all" aria-pressed="false" title="生词和 HSK 2、3 级的字，每次出现都标拼音">每次都标</button>
+   <button type="button" data-v="py-every" aria-pressed="false" title="每一个字都标拼音">每个字都标</button>
    <button type="button" data-v="py-none" aria-pressed="false">不标</button>
   </div>
   <span class="lbl">字号</span>
@@ -149,20 +309,20 @@ TOOLS = """<div class="tools band" style="padding-block:10px">
    <button type="button" data-v="22px" aria-pressed="true">中</button>
    <button type="button" data-v="26px" aria-pressed="false">大</button>
   </div>
-  <span class="legend"><i>黄底</i>是这篇的生词，灰色拼音是 HSK 2、3 级的字</span>
+  <span class="legend"><i>黄底</i>是这篇的生词。“第一次标”“每次都标”给生词和 HSK 2、3 级的字标拼音，“每个字都标”给每一个字标拼音</span>
  </div>
 </div>"""
 HOW = """<ol class="how">
  <li><b>先认生词</b>读之前，和孩子一起看右边的生词表，读拼音、说意思。</li>
  <li><b>大人先读一遍</b>第一遍由大人读给孩子听，孩子用手指着字跟着看。</li>
- <li><b>孩子自己读</b>第二遍让孩子自己读。灰色拼音标的是 HSK 2、3 级的字，帮孩子认字。熟悉了，就把拼音换成“不标”。</li>
+ <li><b>孩子自己读</b>第二遍让孩子自己读。灰色拼音标的是 HSK 2、3 级的字，帮孩子认字；认的字还不多时，可以选“每个字都标”。熟悉了，就把拼音换成“第一次标”或“不标”。</li>
  <li><b>想一想</b>读完回答“想一想”，可以对照给家长的参考答案。有的篇还有小实验。</li>
 </ol>"""
 FOOT = """<footer class="band">
  <div class="wrap">
   <p><b>怎么检查的：</b>每篇的标题、正文、问题和生词解释，都按 HSK 3.0（2021 年《国际中文教育中文水平等级标准》）1–3 级的 2,245 个词逐词核对。只有 HSK 1–3 级的词和每篇列出的生词，或者由它们组成的词，才算“能读懂”。分词用的是 jieba。原文的覆盖率是用同样方法算出来的。改写后的“HSK 2 能读懂”只按 HSK 1–2 级的词和每篇列出的生词算，后面的“生词”是超出 HSK 2 的词数（包括列出的生词）。</p>
   <p><b>改写原则：</b>保留每篇的问题和核心答案，以及生活里的例子；删掉学科术语、长串名词和数字；句子尽量不超过 20 个字；书面语换成口语，比如“由于”换成“因为”，“象”换成“像”；过时或不准确的科学内容已经更正，有改动的篇目都附了说明。</p>
-  <p>拼音按《现代汉语词典》标注，轻声不标声调，比如“星星 xīng xing”“耳朵 ěr duo”。生词的拼音是逐个手写的；HSK 2、3 级各 300 个字的拼音由 pypinyin 按上下文生成，多音字逐个核对过。原文来自 1980 年代版《十万个为什么》电子化项目。</p>
+  <p>拼音按《现代汉语词典》标注，轻声不标声调，比如“星星 xīng xing”“耳朵 ěr duo”；“一”“不”按实际读音标变调，比如“一个 yí gè”“一起 yì qǐ”“不对 bú duì”。生词的拼音是逐个手写的；其他字的拼音由 pypinyin 按上下文生成，HSK 2、3 级的多音字逐个核对过，“地、得、着、了”这些常用多音字按前后文的规则判断。原文来自 1980 年代版《十万个为什么》电子化项目。</p>
  </div>
 </footer>
 <script src="app.js"></script>
@@ -189,7 +349,8 @@ def target_spans(text, targets):
 
 
 def mark(text, targets, seen):
-    """生词加高亮拼音（class t），其他 HSK 2、3 级的字加灰色拼音（class c2、c3）。
+    """生词加高亮拼音（class t），其他 HSK 2、3 级的字加灰色拼音（class c2、c3），
+    别的汉字加不带 class 的拼音（只在“每个字都标”时显示）。
     seen 记录这一篇里已经出现过的生词和字，用来区分“第一次”。"""
     spans = target_spans(text, targets)
     pys = char_pinyin(text)
@@ -210,6 +371,10 @@ def mark(text, targets, seen):
             first = ' first' if ('字', c) not in seen else ''
             seen.add(('字', c))
             out.append(f'<ruby class="c{PY_LEVEL[c]}{first}">{E(c)}<rt>{E(pys[i])}</rt></ruby>')
+        elif is_han(c):
+            out.append(E(''.join(plain)))
+            plain = []
+            out.append(f'<ruby>{E(c)}<rt>{E(pys[i])}</rt></ruby>')
         else:
             plain.append(c)
         i += 1
