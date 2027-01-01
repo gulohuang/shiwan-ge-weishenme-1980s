@@ -33,25 +33,54 @@
   return z;
  }
  const pyForPrint = () => ['py-all', 'py-every'].find(c => root.classList.contains(c)) || 'py-first';  // 选了“不标”，打印时仍按“第一次标”
- let undo = null;
- const restore = () => { if (undo) { undo(); undo = null; } };
- window.addEventListener('afterprint', restore);
 
- function printHere(art) {
-  restore();
-  const was = ['py-first', 'py-all', 'py-every', 'py-none'].find(c => root.classList.contains(c));
-  const py = pyForPrint();
-  if (was !== py) root.classList.replace(was, py);
-  root.classList.add('print-one');
-  art.classList.add('print-me', 'pl');
-  fitPage(art, PAGE_H);
-  undo = () => {
-   art.classList.remove('print-me', 'pl');
-   art.style.removeProperty('--pz');
-   root.classList.remove('print-one');
-   if (was !== py) root.classList.replace(py, was);
-  };
-  window.print();
+ // 打印时不动整页：整页有几万个注音，让浏览器打印整页，每次都要把整页重新排版，
+ // 打印窗口关掉以后要等很久才能打下一篇。现在把这一篇放进一个看不见的小 iframe，只打印它。
+ // 每次都换一个新的 iframe，Chrome 对同一个页面“连续打印”的限制也不会起作用。
+ let frame = null, cssCache = '';
+ async function printHere(art, b) {
+  if (b.dataset.busy) return;
+  b.dataset.busy = '1';
+  const t = b.dataset.label || (b.dataset.label = b.textContent);
+  b.textContent = '正在准备…';
+  try {
+   if (frame) frame.remove();
+   const css = cssCache || (cssCache = await pageCss());
+   const c = art.cloneNode(true);
+   c.querySelectorAll('.src,details,.prt').forEach(x => x.remove());
+   c.removeAttribute('id');
+   c.classList.add('pl');
+   const h = art.querySelector('h2').cloneNode(true);
+   h.querySelectorAll('rt').forEach(x => x.remove());
+   const no = art.querySelector('.no').textContent.replace(/\s/g, '');
+   const vol = (art.querySelector('.subj') || {}).textContent || '';
+   const fonts = [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).filter(u => /^https:/.test(u) && !u.startsWith(location.origin) && !/fonts\.googleapis/.test(u));
+   const fs = getComputedStyle(root).getPropertyValue('--fs').trim() || '22px';
+   const f = frame = document.createElement('iframe');
+   f.setAttribute('aria-hidden', 'true');
+   f.tabIndex = -1;
+   f.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;pointer-events:none';
+   document.body.append(f);
+   const d = f.contentDocument;
+   d.open();
+   d.write(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(vol + ' ' + no + ' ' + h.textContent.trim())}</title>${fonts.map(u => `<link rel="stylesheet" href="${esc(u)}">`).join('')}<style>${css}
+html,body{background:#fff;margin:0;padding:0}body.nofont{--kai:"Kaiti SC","STKaiti",KaiTi,"楷体",serif}</style></head><body class="${pyForPrint()}" style="--fs:${esc(fs)}">${c.outerHTML}</body></html>`);
+   d.close();
+   // 楷体字体主页面已经下载过，从缓存里取很快；3 秒还没好就用电脑自带的楷体。
+   const a = d.querySelector('article');
+   const ready = Promise.all([...d.querySelectorAll('link')].map(l => l.sheet ? 0 : new Promise(r => { l.onload = l.onerror = r; })))
+    .then(() => d.fonts.load('1em "LXGW WenKai Screen"', a.textContent).catch(() => {}))
+    .then(() => d.fonts.ready).then(() => true);
+   const ok = await Promise.race([ready, new Promise(r => setTimeout(() => r(false), 3000))]);
+   if (!ok) d.body.classList.add('nofont');
+   fitPage(a, PAGE_H);
+   b.textContent = t;
+   f.contentWindow.focus();
+   f.contentWindow.print();
+  } finally {
+   b.textContent = t;
+   delete b.dataset.busy;
+  }
  }
 
  // 在 Claude 的网页预览里不能直接打印：改成下载这一篇的打印文件，打开文件就会弹出打印窗口。
@@ -235,6 +264,6 @@ Promise.race([fontsDone,slow]).then(ok=>{
   if (!b) return;
   const art = b.closest('article');
   if (window.claude && window.claude.use) saveFile(art, b);
-  else printHere(art);
+  else printHere(art, b);
  });
 }

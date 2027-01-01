@@ -42,7 +42,7 @@ article h2{font:400 clamp(28px,3.8vw,40px)/1.5 var(--kai);margin:0 0 12px}
 ruby.t{background:var(--hi);border-radius:4px;padding:0 2px;ruby-position:over;white-space:nowrap}
 rt{font:13px/1.2 system-ui,sans-serif;color:var(--acc);letter-spacing:0;padding:0 1px}
 ruby.c2,ruby.c3,ruby:not([class]){ruby-position:over}
-ruby.c2 rt,ruby.c3 rt,ruby:not([class]) rt{color:var(--soft)}
+ruby.c2 rt,ruby.c3 rt,ruby:not([class]) rt{color:var(--ink)}
 /* 第一次标：生词和 HSK 2、3 级的字只在第一次出现时标；每次都标：生词和 HSK 2、3 级的字都标；每个字都标：连其他字（不带 class 的 ruby）也标 */
 .py-first ruby:not(.first) rt,.py-all ruby:not([class]) rt,.py-none rt{display:none}
 /* 每个字都标：拼音常比字宽，加一点字距，字和字的间隔看起来匀一些 */
@@ -95,7 +95,7 @@ header.vol .wrap{grid-template-columns:minmax(0,1fr)}
 .meta{align-items:center}
 .prt{margin-left:auto;font:inherit;font-size:15px;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
 .prt:hover{border-color:var(--acc);color:var(--acc)}
-/* 打印本篇（.pl）：A4 一页的版式，拼音一律印成黑色。点按钮时加上，打印完去掉；--pz 是为了放进一页而缩小的比例 */
+/* 打印本篇（.pl）：A4 一页的版式，拼音一律印成黑色。打印时把这一篇复制进一个看不见的 iframe，加上 .pl；--pz 是为了放进一页而缩小的比例 */
 @page{size:A4;margin:12mm}
 .pl{width:186mm;max-width:none;border:0;margin:0;padding:0;color:#000;background:#fff;color-scheme:light;--z:var(--pz,1)}
 .pl .src,.pl details,.pl .prt{display:none}
@@ -121,11 +121,7 @@ header.vol .wrap{grid-template-columns:minmax(0,1fr)}
 .pl .words .ex rt{font-size:calc(10px*var(--z))}
 @media print{
  .prt{display:none}
- body.print-one{background:#fff}
- body.print-one>:not(main),body.print-one main article:not(.print-me){display:none}
- body.print-one main{padding:0}
- body.print-one main .wrap{max-width:none}
- body.print-one article.print-me{break-before:auto;break-inside:avoid}
+ .pl{break-inside:avoid}
 }
 /* 生成 PDF 用的副本（.snap）：注音改成上下两行，拼音在上，字在下 */
 .snap .rb{display:inline-block;text-align:center;vertical-align:baseline;text-indent:0}
